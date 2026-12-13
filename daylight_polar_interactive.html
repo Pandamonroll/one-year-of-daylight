@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One Year of Daylight</title>
+<style>
+  :root {
+    --bg: #0f1116;
+    --panel: #171a22;
+    --panel2: #1d212b;
+    --text: #f1f4f8;
+    --muted: #b4bcc9;
+    --grid: rgba(255,255,255,0.14);
+    --grid2: rgba(255,255,255,0.08);
+    --accent: #f0b54f;
+    --fill: rgba(240, 181, 79, 0.28);
+    --blue: #61b7ff;
+    --blueFill: rgba(97, 183, 255, 0.16);
+    --zero: #91d3ff;
+    --card: #12151c;
+    --button: #232836;
+    --buttonHover: #2c3344;
+    --buttonActive: #384156;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    background: radial-gradient(circle at top, #171b24 0%, var(--bg) 45%);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 40px;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.32);
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(1.6rem, 2vw + 1rem, 2.4rem);
+    font-weight: 750;
+  }
+  p.sub {
+    margin: 0 0 20px;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 18px 20px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .lat-box {
+    text-align: right;
+    font-size: 1.6rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .slider-box label {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-top: 6px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 22px;
+  }
+  .buttons button, .actions button {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: var(--button);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .buttons button:hover, .actions button:hover { background: var(--buttonHover); }
+  .buttons button.active { background: var(--buttonActive); }
+  .main {
+    display: grid;
+    grid-template-columns: minmax(360px, 1.35fr) minmax(260px, 0.9fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .canvas-wrap {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 10px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+  }
+  .cards {
+    display: grid;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 0.98rem;
+    color: var(--muted);
+    font-weight: 650;
+  }
+  .big {
+    font-size: clamp(1.8rem, 2vw + 1rem, 2.6rem);
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .small {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .legend {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .swatch {
+    width: 28px;
+    height: 8px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .note {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .equations { margin-top: 22px; padding: 20px; border: 1px solid rgba(255,255,255,.10); border-radius: 18px; background: var(--card); }
+  .equations h2 { margin: 0 0 12px; font-size: 1.2rem; }
+  .equations p { color: var(--muted); }
+  .formula { overflow-x: auto; padding: 12px 4px; text-align: center; color: var(--text); }
+  .formula math { font-size: 1.35rem; }
+  code {
+    color: #ffd794;
+    background: rgba(255,255,255,0.04);
+    padding: 0.1em 0.35em;
+    border-radius: 0.35em;
+  }
+  a { color: #9fd3ff; }
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    .controls { grid-template-columns: 1fr; }
+    .lat-box { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <h1>One Year of Daylight</h1>
+    <p class="sub">An interactive polar plot of daylight duration by day of year and latitude. The gold shape shows hours of daylight. The outer ring highlights periods of continuous daylight and polar night so it doesn't collapse invisibly into the center.</p>
+
+    <div class="controls">
+      <div class="slider-box">
+        <label for="latSlider">Latitude</label>
+        <input id="latSlider" type="range" min="-80" max="80" step="0.1" value="35.7">
+        <div class="scale"><span>80° S</span><span>Equator</span><span>80° N</span></div>
+      </div>
+      <div class="lat-box" id="latDisplay">35.7° N</div>
+    </div>
+
+    <div class="buttons" id="presetButtons">
+      <button data-lat="35.7">Tokyo</button>
+      <button data-lat="52.5">Berlin</button>
+      <button data-lat="0">Equator</button>
+      <button data-lat="69.6">Tromsø</button>
+      <button data-lat="-33.9">Sydney</button>
+      <button data-lat="-72.3">72.3° S</button>
+    </div>
+
+    <div class="main">
+      <div class="canvas-wrap">
+        <canvas id="plot" width="760" height="760"></canvas>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <h3>Shortest day</h3>
+          <div class="big" id="minDay">— h</div>
+          <div class="small" id="minDayDate">—</div>
+        </div>
+        <div class="card">
+          <h3>Longest day</h3>
+          <div class="big" id="maxDay">— h</div>
+          <div class="small" id="maxDayDate">—</div>
+        </div>
+        <div class="card">
+          <h3>Continuous daylight</h3>
+          <div class="big" id="polarDayCount">— days</div>
+          <div class="small">Midnight sun at this latitude</div>
+        </div>
+        <div class="card">
+          <h3>Polar night</h3>
+          <div class="big" id="polarNightCount">— days</div>
+          <div class="small">Days with no sunrise in this model</div>
+        </div>
+        <div class="card">
+          <h3>Annual daylight</h3>
+          <div class="big" id="annualDaylight">— h</div>
+          <div class="small">Approximate sum over the year</div>
+          <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background: var(--accent);"></span>Daylight duration</div>
+            <div class="legend-item"><span class="swatch" style="background: var(--accent);"></span>Outer ring: continuous daylight</div>
+            <div class="legend-item"><span class="swatch" style="background: var(--blue);"></span>Outer ring: polar night (no sunrise)</div>
+            <div class="legend-item"><span class="swatch" style="background: linear-gradient(90deg, transparent, var(--grid), transparent);"></span>Dashed ring marks 12 hours</div>
+          </div>
+          <div class="actions">
+            <button id="downloadPng">Download PNG</button>
+            <button id="downloadSvg">Download SVG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="equations" aria-label="Mathematical model">
+      <h2>The mathematics of daylight</h2>
+      <p>For day index <i>n</i> (January 1 = 0) and latitude <i>φ</i>, estimate the Sun’s declination <i>δ</i> and then calculate the duration <i>D</i> of daylight in hours.</p>
+      <div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>δ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>23.44</mn><mi>π</mi></mrow><mn>180</mn></mfrac><mi>sin</mi><mo>(</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mo>(</mo><mi>n</mi><mo>−</mo><mn>79</mn><mo>)</mo></mrow><mn>365</mn></mfrac><mo>)</mo></math></div>
+      <div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>D</mi><mo>(</mo><mi>φ</mi><mo>,</mo><mi>n</mi><mo>)</mo><mo>=</mo><mfrac><mn>24</mn><mi>π</mi></mfrac><mi>arccos</mi><mo>(</mo><mi>clamp</mi><mo>(</mo><mo>−</mo><mi>tan</mi><mi>φ</mi><mi>tan</mi><mi>δ</mi><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>)</mo><mo>)</mo></math></div>
+      <p>Angles in the trigonometric functions are in radians. Clamping the argument to [−1, 1] gives 24 hours for continuous daylight and 0 hours for polar night.</p>
+      <h2>From time to geometry</h2>
+      <div class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mi>θ</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mi>n</mi></mrow><mn>365</mn></mfrac><mo>,</mo><mspace width="1em"/><mi>r</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>D</mi><mo>(</mo><mi>φ</mi><mo>,</mo><mi>n</mi><mo>)</mo></math></div>
+      <p>One revolution represents one year, starting at January 1 at the top and moving clockwise. Every zero-daylight date collapses to the origin, so the outer calendar ring preserves the duration of polar night in blue and of continuous daylight in gold. Polar night means the Sun stays below the ideal geometric horizon, not necessarily total darkness: twilight can still occur.</p>
+    </section>
+    <div class="note">
+      Model: approximate solar declination with sunrise/sunset hour angle, including clipping for polar day and night. It represents daylight duration rather than sunlight intensity, and ignores clouds, terrain, and atmospheric refraction. All calculations run locally; no external libraries, network requests or tracking.
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slider = document.getElementById('latSlider');
+  const latDisplay = document.getElementById('latDisplay');
+  const buttons = [...document.querySelectorAll('#presetButtons button')];
+  const canvas = document.getElementById('plot');
+  const ctx = canvas.getContext('2d');
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
+  const monthStart = [0];
+  for (let i = 0; i < DAYS_IN_MONTH.length - 1; i++) monthStart.push(monthStart[i] + DAYS_IN_MONTH[i]);
+  const monthMid = [];
+  let cum = 0;
+  for (let i = 0; i < 12; i++) { monthMid.push(cum + DAYS_IN_MONTH[i] / 2); cum += DAYS_IN_MONTH[i]; }
+  const TOTAL_DAYS = 365;
+
+  const state = { lat: parseFloat(slider.value) };
+
+  function fmtLat(lat) {
+    const hemi = lat < 0 ? 'S' : lat > 0 ? 'N' : '';
+    const abs = Math.abs(lat);
+    return `${abs.toFixed(1)}°${hemi ? ' ' + hemi : ''}`;
+  }
+
+  function dayToLabel(dayIndex) {
+    let cum = 0;
+    for (let m = 0; m < 12; m++) {
+      const next = cum + DAYS_IN_MONTH[m];
+      if (dayIndex < next) return `${MONTH_NAMES[m]} ${dayIndex - cum + 1}`;
+      cum = next;
+    }
+    return 'Dec 31';
+  }
+
+  function solarDeclination(day) {
+    // Approximation in radians: Cooper-style seasonal declination.
+    return 23.44 * Math.PI / 180 * Math.sin((2 * Math.PI / 365) * (day - 80));
+  }
+
+  function daylightHours(latDeg, dayIndex) {
+    const lat = latDeg * Math.PI / 180;
+    const delta = solarDeclination(dayIndex + 1);
+    const x = -Math.tan(lat) * Math.tan(delta);
+    if (x <= -1) return 24;
+    if (x >= 1) return 0;
+    return (24 / Math.PI) * Math.acos(x);
+  }
+
+  function compute(lat) {
+    const arr = [];
+    let min = { value: Infinity, day: 0 };
+    let max = { value: -Infinity, day: 0 };
+    let total = 0;
+    let polarDay = 0;
+    let polarNight = 0;
+    for (let d = 0; d < TOTAL_DAYS; d++) {
+      const v = daylightHours(lat, d);
+      arr.push(v);
+      total += v;
+      if (v < min.value) min = { value: v, day: d };
+      if (v > max.value) max = { value: v, day: d };
+      if (v >= 23.999) polarDay++;
+      if (v <= 0.001) polarNight++;
+    }
+    return { arr, min, max, total, polarDay, polarNight };
+  }
+
+  function angleForDay(day) {
+    return -Math.PI / 2 + (2 * Math.PI * day / TOTAL_DAYS);
+  }
+
+  function updateCards(data) {
+    document.getElementById('minDay').textContent = `${data.min.value.toFixed(1)} h`;
+    document.getElementById('minDayDate').textContent = dayToLabel(data.min.day);
+    document.getElementById('maxDay').textContent = `${data.max.value.toFixed(1)} h`;
+    document.getElementById('maxDayDate').textContent = dayToLabel(data.max.day);
+    document.getElementById('polarDayCount').textContent = `${data.polarDay} days`;
+    document.getElementById('polarNightCount').textContent = `${data.polarNight} days`;
+    document.getElementById('annualDaylight').textContent = `${data.total.toFixed(0)} h`;
+  }
+
+  function clear(ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#11141b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function draw() {
+    const data = compute(state.lat);
+    updateCards(data);
+    clear(ctx);
+
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2 + 12;
+    const rMax = 235;
+    const outerR = rMax + 44;
+    const ringR = outerR + 18;
+    const labelR = outerR + 54;
+
+    // Title inside canvas
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.font = '700 20px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('One year of daylight', 28, 32);
+    ctx.font = '600 14px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.fillText(`Latitude ${fmtLat(state.lat)}`, 28, 56);
+
+    // Grid circles 6,12,18,24
+    const radii = [rMax/4, rMax/2, 3*rMax/4, rMax];
+    const labels = ['6h','12h','18h','24h'];
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.2;
+    radii.forEach((r, i) => {
+      ctx.beginPath();
+      if (i === 1) ctx.setLineDash([8,8]); else ctx.setLineDash([]);
+      ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    // Spokes & month labels
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    MONTH_NAMES.forEach((m, i) => {
+      const ang = angleForDay(monthStart[i]);
+      const x = cx + Math.cos(ang) * (outerR + 8);
+      const y = cy + Math.sin(ang) * (outerR + 8);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+
+    // Radial labels along top spoke
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 14px Inter, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.70)';
+    radii.forEach((r, i) => {
+      ctx.fillText(labels[i], cx, cy - r - 10);
+    });
+
+    // Outer ring base
+    ctx.strokeStyle = 'rgba(97,183,255,0.12)';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, 0, 2 * Math.PI);
+    ctx.stroke();
+
+    // Continuous day/night ring segments: gold for 24h, blue for 0h
+    function drawRingSegments(condition, color, width) {
+      let start = null;
+      for (let i = 0; i <= TOTAL_DAYS; i++) {
+        const idx = i % TOTAL_DAYS;
+        const ok = i < TOTAL_DAYS ? condition(data.arr[idx]) : false;
+        if (ok && start === null) start = idx;
+        if ((!ok || i === TOTAL_DAYS) && start !== null) {
+          let end = idx === 0 && i === TOTAL_DAYS ? TOTAL_DAYS : idx;
+          // Draw [start, end)
+          const a1 = angleForDay(start);
+          const a2 = angleForDay(end);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (end >= start) {
+            ctx.arc(cx, cy, ringR, a1, a2);
+          }
+          ctx.stroke();
+          start = null;
+        }
+      }
+    }
+    drawRingSegments(v => v >= 23.999, '#f0b54f', 10);
+    drawRingSegments(v => v <= 0.001, '#61b7ff', 10);
+
+    // Daylight filled shape
+    ctx.beginPath();
+    for (let d = 0; d < TOTAL_DAYS; d++) {
+      const ang = angleForDay(d);
+      const r = (data.arr[d] / 24) * rMax;
+      const x = cx + Math.cos(ang) * r;
+      const y = cy + Math.sin(ang) * r;
+      if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(240, 181, 79, 0.28)';
+    ctx.fill();
+    ctx.strokeStyle = '#f0b54f';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Center point
+    ctx.fillStyle = '#f7f8fb';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6.5, 0, 2*Math.PI);
+    ctx.fill();
+
+    // Month labels
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = '600 16px Inter, sans-serif';
+    MONTH_NAMES.forEach((m, i) => {
+      const ang = angleForDay(monthMid[i]);
+      const x = cx + Math.cos(ang) * labelR;
+      const y = cy + Math.sin(ang) * labelR;
+      ctx.fillText(m, x, y);
+    });
+
+
+  }
+
+  function midpointOfCondition(arr, cond) {
+    let bestStart = null, bestEnd = null, start = null;
+    for (let i = 0; i <= arr.length; i++) {
+      const idx = i % arr.length;
+      const ok = i < arr.length ? cond(arr[idx]) : false;
+      if (ok && start === null) start = idx;
+      if ((!ok || i === arr.length) && start !== null) {
+        bestStart = start;
+        bestEnd = idx === 0 && i === arr.length ? arr.length : idx;
+        start = null;
+      }
+    }
+    if (bestStart === null) return 0;
+    return (bestStart + bestEnd) / 2;
+  }
+
+  function setActivePreset() {
+    buttons.forEach(btn => {
+      const lat = parseFloat(btn.dataset.lat);
+      btn.classList.toggle('active', Math.abs(lat - state.lat) < 0.06);
+    });
+  }
+
+  function render() {
+    latDisplay.textContent = fmtLat(state.lat);
+    setActivePreset();
+    draw();
+  }
+
+  slider.addEventListener('input', e => {
+    state.lat = parseFloat(e.target.value);
+    render();
+  });
+
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    state.lat = parseFloat(btn.dataset.lat);
+    slider.value = state.lat;
+    render();
+  }));
+
+  document.getElementById('downloadPng').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `daylight-polar-${state.lat.toFixed(1)}.png`;
+    a.click();
+  });
+
+  function createSVG(lat) {
+    const data = compute(lat);
+    const w = 760, h = 760, cx = w/2, cy = h/2 + 12, rMax = 235, outerR = rMax + 44, ringR = outerR + 18, labelR = outerR + 54;
+    function p(angle, r) { return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]; }
+    let path = '';
+    data.arr.forEach((v, d) => {
+      const ang = angleForDay(d), r = (v/24)*rMax;
+      const [x, y] = p(ang, r);
+      path += (d === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`);
+    });
+    path += ' Z';
+    const monthLines = monthStart.map(d => {
+      const [x,y] = p(angleForDay(d), outerR + 8);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}" stroke="rgba(255,255,255,0.10)" stroke-width="1" />`;
+    }).join('');
+    const monthText = monthMid.map((d,i) => {
+      const [x,y] = p(angleForDay(d), labelR);
+      return `<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" fill="rgba(255,255,255,0.9)" font-size="16" font-family="Inter,Arial,sans-serif" text-anchor="middle" dominant-baseline="middle">${MONTH_NAMES[i]}</text>`;
+    }).join('');
+    const circles = [rMax/4, rMax/2, 3*rMax/4, rMax].map((r,i)=> `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" ${i===1 ? 'stroke-dasharray="8 8"':''} />`).join('');
+    function ringSegments(cond, color) {
+      let segs = '';
+      let start = null;
+      for (let i=0;i<=TOTAL_DAYS;i++) {
+        const idx = i % TOTAL_DAYS;
+        const ok = i < TOTAL_DAYS ? cond(data.arr[idx]) : false;
+        if (ok && start === null) start = idx;
+        if ((!ok || i === TOTAL_DAYS) && start !== null) {
+          const end = idx === 0 && i === TOTAL_DAYS ? TOTAL_DAYS : idx;
+          const a1 = angleForDay(start), a2 = angleForDay(end);
+          const [sx, sy] = p(a1, ringR), [ex, ey] = p(a2, ringR);
+          const large = (a2-a1) > Math.PI ? 1 : 0;
+          segs += `<path d="M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${ringR} ${ringR} 0 ${large} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round" />`;
+          start = null;
+        }
+      }
+      return segs;
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  <rect width="100%" height="100%" fill="#11141b"/>
+  <text x="28" y="32" fill="rgba(255,255,255,0.92)" font-size="20" font-weight="700" font-family="Inter,Arial,sans-serif">One year of daylight</text>
+  <text x="28" y="56" fill="rgba(255,255,255,0.6)" font-size="14" font-weight="600" font-family="Inter,Arial,sans-serif">Latitude ${fmtLat(lat)}</text>
+  ${circles}
+  ${monthLines}
+  ${[6,12,18,24].map(v=>`<text x="${cx}" y="${cy-v*rMax/24-10}" fill="#b4bcc9" font-size="14" text-anchor="middle" font-family="Arial,sans-serif">${v}h</text>`).join('')}
+  <circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="rgba(97,183,255,0.12)" stroke-width="10"/>
+  ${ringSegments(v => v >= 23.999, '#f0b54f')}
+  ${ringSegments(v => v <= 0.001, '#61b7ff')}
+  <path d="${path}" fill="rgba(240,181,79,0.28)" stroke="#f0b54f" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="${cx}" cy="${cy}" r="6.5" fill="#f7f8fb"/>
+  ${monthText}
+</svg>`;
+  }
+
+  document.getElementById('downloadSvg').addEventListener('click', () => {
+    const svg = createSVG(state.lat);
+    const blob = new Blob([svg], {type: 'image/svg+xml'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daylight-polar-${state.lat.toFixed(1)}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
